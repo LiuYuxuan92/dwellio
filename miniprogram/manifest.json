@@ -1,0 +1,19 @@
+{
+  "name": "房屋租赁业务平台",
+  "appid": "",
+  "description": "房屋租赁业务平台小程序端（承租人/经纪人/业务管理）",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true
+    },
+    "usingComponents": true,
+    "permission": {}
+  },
+  "vueVersion": "3"
+}

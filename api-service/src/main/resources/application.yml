@@ -1,0 +1,88 @@
+# 房屋租赁业务平台 - 后端接口服务（ApiService）基础配置
+# 说明：敏感连接信息以占位符 ${ENV:default} 形式给出，正式部署请通过环境变量或
+#       config/application-example.yml 注入（需求 27.3）。
+
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: api-service
+
+  # 统一时区与 ISO-8601 时间序列化（与 JacksonConfig 协同，精确到秒）
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd'T'HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/house_rental_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # HikariCP 连接池（Spring Boot 默认连接池）
+    hikari:
+      pool-name: RentalHikariPool
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:20}
+      connection-timeout: ${DB_POOL_CONN_TIMEOUT:30000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT:600000}
+      max-lifetime: ${DB_POOL_MAX_LIFETIME:1800000}
+      connection-test-query: SELECT 1
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+
+# MyBatis-Plus 配置
+# 说明：init.sql 的业务表未设计逻辑删除列（无 deleted 字段），故此处不配置
+#       全局 logic-delete-field/value，避免框架对不存在的列追加 WHERE deleted=0
+#       而导致 SQL 错误；如个别表后续需要逻辑删除，再在对应实体上单独标注 @TableLogic。
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: assign_id
+
+# 平台业务配置（金额标度、分页上限等）
+platform:
+  zone-id: Asia/Shanghai
+  money:
+    scale: 2
+    rounding-mode: HALF_UP
+  # 安全配置（需求 26.3：敏感字段加密存储）
+  security:
+    # 敏感字段加密密钥（手机号/身份证号/银行卡号等）。
+    # 经 SHA-256 派生为 256 位 AES-GCM 密钥，配置值可为任意长度口令。
+    # 【生产环境必须通过环境变量 PLATFORM_FIELD_KEY 注入独立密钥】；
+    # 此处默认值仅供本地开发/测试使用，严禁用于生产。
+    field-key: ${PLATFORM_FIELD_KEY:dev-only-insecure-field-key-change-me}
+    # JWT 会话令牌配置（需求 26.1/26.2 令牌签名与有效期校验；1.1 承租人 7 天令牌）
+    jwt:
+      # HS256 签名密钥，经 SHA-256 派生为 256 位密钥，配置值可为任意长度口令。
+      # 【生产环境必须通过环境变量 PLATFORM_JWT_SECRET 注入独立密钥】；
+      # 此处默认值仅供本地开发/测试使用，严禁用于生产。
+      secret: ${PLATFORM_JWT_SECRET:dev-only-insecure-jwt-secret-change-me}
+      # 签发方标识，写入令牌 iss 声明
+      issuer: ${PLATFORM_JWT_ISSUER:rental-platform}
+      # 承租人令牌有效期（需求 1.1：7 天）。ISO-8601 时长格式，如 7d、PT168H
+      tenant-ttl: ${PLATFORM_JWT_TENANT_TTL:7d}
+      # 后台用户（运营/财务/超管）令牌有效期
+      admin-ttl: ${PLATFORM_JWT_ADMIN_TTL:8h}
+
+logging:
+  level:
+    com.rental.platform: INFO
+  # 在日志中输出 traceId（由 TraceIdFilter 写入 MDC），便于链路追踪与排错（需求 25.2）
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] [%thread] %logger{36} - %msg%n"

@@ -1,0 +1,34 @@
+{
+  "pages": [
+    { "path": "pages/index/index", "style": { "navigationBarTitleText": "找房" } },
+    { "path": "pages/listing/detail", "style": { "navigationBarTitleText": "房源详情" } },
+    { "path": "pages/listing/map", "style": { "navigationBarTitleText": "地图找房" } },
+    { "path": "pages/viewing/book", "style": { "navigationBarTitleText": "预约看房" } },
+    { "path": "pages/viewing/mine", "style": { "navigationBarTitleText": "我的带看" } },
+    { "path": "pages/order/pay", "style": { "navigationBarTitleText": "支付" } },
+    { "path": "pages/user/profile", "style": { "navigationBarTitleText": "个人中心" } },
+    { "path": "pages/user/favorites", "style": { "navigationBarTitleText": "我的收藏" } },
+    { "path": "pages/customer/ticket", "style": { "navigationBarTitleText": "投诉/咨询" } },
+    { "path": "pages/agent/workbench", "style": { "navigationBarTitleText": "经纪人工作台" } },
+    { "path": "pages/agent/listings", "style": { "navigationBarTitleText": "我的房源" } },
+    { "path": "pages/agent/viewings", "style": { "navigationBarTitleText": "带看管理" } },
+    { "path": "pages/agent/commissions", "style": { "navigationBarTitleText": "我的佣金" } },
+    { "path": "pages/manage/index", "style": { "navigationBarTitleText": "业务管理" } }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "房屋租赁业务平台",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#909399",
+    "selectedColor": "#409eff",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "找房" },
+      { "pagePath": "pages/viewing/mine", "text": "带看" },
+      { "pagePath": "pages/user/profile", "text": "我的" }
+    ]
+  }
+}
